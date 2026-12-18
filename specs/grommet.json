@@ -1,0 +1,75 @@
+{
+  "_comment": "Grommet spec-as-data (plan D3/D10). Derived from baseline/NOTES_qwen_direct.md (the baseline's correct design layer); the golden reference (tools/reference_grommet.py) encodes a physically consistent realization of it. Validation ground truth only \u2014 never fed to the generator. 'checks' holds D10 registry defaults; per-run declarations from the generator override these. expected_volumes_mm3 is seeded by reference_grommet.py --seed-spec from the golden reference build.",
+  "name": "grommet",
+  "units": "mm",
+  "source_interpretation": "baseline/NOTES_qwen_direct.md \u00a7dimensional interpretation",
+  "parts": {
+    "part_a": {
+      "role": "flanged body with external thread (bolt side)",
+      "outer_diameter": 10.0,
+      "flange_thickness": 2.0,
+      "height": 6.0,
+      "bore_diameter": 6.3,
+      "thread": {
+        "handedness": "right",
+        "profile": "trapezoidal_60deg",
+        "pitch": 2.0,
+        "turns": 1.5,
+        "major_diameter": 8.0,
+        "root_diameter": 7.35,
+        "band_z": 2.0,
+        "band_height": 3.0
+      }
+    },
+    "part_b": {
+      "role": "cap with internal thread",
+      "outer_diameter": 10.0,
+      "height": 4.0,
+      "cap_plate_thickness": 1.5,
+      "thread": {
+        "handedness": "right",
+        "pitch": 2.0,
+        "band_z_own_frame": 0.0,
+        "band_height": 3.0
+      },
+      "_notes": "assembled at frame z 2..6 (own frame + 2.0). Groove band matches the bolt's 1.5-turn band; the portion above the skirt is swallowed by the plate passage. Cap passage is 8.2 mm diameter (r = bolt crest 4.0 + 0.10) so the bolt's unengaged ridge clears the plate; a 6.3 mm passage through a threaded cap is geometrically impossible given the bolt root diameter 7.35. The 6.3 mm bore lives in part_a."
+    }
+  },
+  "assembly": {
+    "coaxial_axis": "z",
+    "part_b_frame_offset_z": 2.0,
+    "continuous_bore_part_a": 6.3
+  },
+  "checks": {
+    "bbox": {
+      "x": 10.0,
+      "y": 10.0,
+      "z": 6.0,
+      "tolerance": 0.2
+    },
+    "part_count": 2,
+    "expected_volumes_mm3": {
+      "part_a": 146.238,
+      "part_b": 119.247
+    },
+    "volume_window_pct": 10.0,
+    "clearance_band_mm": {
+      "min": 0.02,
+      "max": 0.15
+    },
+    "interference_mm3_max": 1e-06,
+    "symmetry": {
+      "type": "rotational_envelope",
+      "axis": "z",
+      "xy_extent_delta_max": 0.01
+    },
+    "mesh": {
+      "watertight": true,
+      "winding_consistent": true,
+      "no_self_intersection": true,
+      "no_interior_shells": true,
+      "max_polygon_sides": 4,
+      "planar_face_tolerance_mm": 0.01
+    }
+  }
+}

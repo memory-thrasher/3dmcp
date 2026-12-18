@@ -172,6 +172,14 @@ def internal_thread_cutter(major_radius: float, root_radius: float,
     root_radius + clearance over z 0..(band_z + band_height + pitch), fused
     with the clearance-expanded ridge at the same helical phase. Cut this
     from a blank to produce the mating internal thread.
+
+    The core always extends one full pitch past the band. Do not shorten it:
+    OCCT's fuse silently drops the core when the ridge band protrudes above
+    the core top (observed on build123d 0.14.0 / cadquery-ocp 8.0.1.1.0 —
+    the "cutter" degenerates to ridge-only and the bore is never cut).
+    For capped parts with a top plate, let the core run through the plate
+    and re-drill the plate with a passage cut wider than the core; the
+    passage dominates the final geometry.
     """
     if clearance <= 0:
         raise ValueError("cutter requires clearance > 0")
