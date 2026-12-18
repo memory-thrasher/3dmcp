@@ -1,5 +1,6 @@
 # Python virtualenv / build artifacts
 .venv/
+.pi/tmp/
 __pycache__/
 *.py[cod]
 *.egg-info/
