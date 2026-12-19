@@ -57,6 +57,11 @@ def export_parts(parts, out_dir, tmp_dir=None):
     """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    # Transient STL round-trips must not land on the host's tiny /tmp tmpfs
+    # (64 MB here); default them to the artifacts' own filesystem, which is
+    # cleaned up per part regardless.
+    if tmp_dir is None:
+        tmp_dir = str(out_dir)
     meshes = []
     manifest_parts = []
     for name, shape in parts.items():
