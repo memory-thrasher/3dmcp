@@ -11,3 +11,6 @@ tools/fixtures/
 # Pipeline run artifacts (intermediates). Final acceptance meshes + report
 # are force-added at T10 per plan D9.
 artifacts/
+
+# Slicer export files (3MF) - user print/review artifacts, not tracked
+*.3mf
