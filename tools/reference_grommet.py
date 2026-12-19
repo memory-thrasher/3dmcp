@@ -6,18 +6,23 @@ physically consistent realization of the baseline's design layer
 (baseline/NOTES_qwen_direct.md):
 
   part_a (flanged bolt body, frame z 0..6):
-    - flange OD 10 x 2 mm (z 0..2), bore 6.3 through
-    - spigot: core r 3.675 (z 2..6), external trapezoidal thread
-      major r 4.0 / root r 3.675, pitch 2, 1.5 turns, band z 2..5
+    - flange OD 15 x 2 mm (z 0..2), bore 6.3 through
+    - barrel: core r 4.675 (z 2..6), external trapezoidal thread
+      MAJOR r 5.0 (OD 10) / root r 4.675 (OD 9.35), pitch 2, 1.5 turns,
+      band z 2..5. Wall bore->root = (9.35-6.3)/2 = 1.525 mm (comfortable;
+      rev 1/2 used an OD-8 barrel over the 6.3 bore = a 0.525 mm wall that
+      warped in print — the seed prompt's "OD 10" meant the barrel, not the
+      flange; Sid clarified 2026-12-19).
   part_b (cap, own frame z 0..4, assembled at frame z 2..6):
-    - outer r 5.0; skirt z 0..2.5 threaded: groove band spans the full
-      skirt and continues into the plate region, conjugate to the bolt's
-      1.5-turn band over the overlap, bore r 3.725 (= bolt root + 0.05)
-    - top plate z 2.5..4.0 — exactly 1.5 mm thick — with an 8.2 mm
-      diameter passage (r = bolt crest 4.0 + 0.10) that swallows the
+    - outer r 7.5 (OD 15, matching the flange); skirt z 0..2.5 threaded:
+      groove band spans the full skirt and continues into the plate region,
+      conjugate to the bolt's 1.5-turn band over the overlap, bore r 4.725
+      (= bolt root + 0.05)
+    - top plate z 2.5..4.0 — exactly 1.5 mm thick — with a 10.2 mm
+      diameter passage (r = bolt crest 5.0 + 0.10) that swallows the
       groove's unengaged remainder and clears the bolt's ridge past the
       skirt (frame z 4.5..5.0). A 6.3 mm passage through a threaded cap
-      is geometrically impossible given the bolt root diameter 7.35.
+      is geometrically impossible given the bolt root diameter 9.35.
       The passage cut starts 0.05 below the plate interface so no boolean
       faces coincide exactly (sliver-source hardening).
 
@@ -49,18 +54,18 @@ ROOT = Path(__file__).parent.parent
 SPEC_PATH = ROOT / "specs" / "grommet.json"
 ARTIFACTS = ROOT / "artifacts" / "reference"
 
-# Grommet parameters (baseline design layer).
+# Grommet parameters (rev 3: barrel OD 10, flange OD 15 — Sid's clarification).
 PITCH = 2.0
-MAJOR_R = 4.0
-ROOT_R = 3.675
+MAJOR_R = 5.0            # barrel thread major radius (OD 10)
+ROOT_R = 4.675           # barrel thread root radius (OD 9.35)
 CLEARANCE = 0.05
 BORE_R = 3.15
 BOLT_BAND_H = 3.0        # 1.5 turns
 BOLT_BAND_Z = 2.0
 BOLT_CORE_H = 6.0
-FLANGE_R = 5.0
+FLANGE_R = 7.5           # flange OD 15
 FLANGE_H = 2.0
-CAP_OUTER_R = 5.0
+CAP_OUTER_R = 7.5        # cap OD 15 (matching the flange)
 CAP_H = 4.0
 CAP_SKIRT_H = 2.5
 CAP_PLATE_T = 1.5        # 4.0 - 2.5
@@ -146,13 +151,13 @@ def main() -> int:
         # Bounding boxes (assembled frame).
         ba = ma.bounds
         bb = mb.bounds
-        check("part_a: bbox 10 x 10 x 6",
-              abs((ba[1][0] - ba[0][0]) - 10.0) < 0.02
-              and abs((ba[1][1] - ba[0][1]) - 10.0) < 0.02
+        check("part_a: bbox 15 x 15 x 6",
+              abs((ba[1][0] - ba[0][0]) - 15.0) < 0.02
+              and abs((ba[1][1] - ba[0][1]) - 15.0) < 0.02
               and abs((ba[1][2] - ba[0][2]) - 6.0) < 1e-3,
               f"extents={ba[1] - ba[0]}")
-        check("part_b: bbox 10 x 10 x 4 at z 2..6",
-              abs((bb[1][0] - bb[0][0]) - 10.0) < 0.02
+        check("part_b: bbox 15 x 15 x 4 at z 2..6",
+              abs((bb[1][0] - bb[0][0]) - 15.0) < 0.02
               and abs((bb[1][2] - bb[0][2]) - 4.0) < 1e-3
               and abs(bb[0][2] - 2.0) < 1e-3,
               f"extents={bb[1] - bb[0]} z0={bb[0][2]:.3f}")
@@ -170,7 +175,7 @@ def main() -> int:
 
         # Volumes (seed candidates).
         va, vb = float(ma.volume), float(mb.volume)
-        check("volumes: positive and sane", 0 < va < 500 and 0 < vb < 500,
+        check("volumes: positive and sane", 0 < va < 1000 and 0 < vb < 1000,
               f"part_a={va:.2f} part_b={vb:.2f}")
 
     # Export the reference meshes as the canonical artifacts.

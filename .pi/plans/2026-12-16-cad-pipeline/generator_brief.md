@@ -15,13 +15,22 @@ Repo: `/home/sid/projects/3dmcp` · venv: `.venv/bin/python` (Python 3.14, build
 > and internal diameter of 6.3mm, in two pieces that screw together across 1.5mm
 > thick. Design and orient so support requirements are minimal.
 
+**Rev 3 clarification (user, 2026-12-19) — read this before interpreting:** the
+"outer diameter of 10mm" means the **barrel OD** — the OD of part A's threaded
+section *including the thread* (thread major diameter = 10 mm) — **not** the flange.
+The flange is a comfortable **15 mm** diameter, and part B (cap) is adjusted to match
+(15 mm OD). Rev 1/2 misread OD 10 as the flange OD, which left only an 8 mm barrel
+over the 6.3 mm bore — a 0.525 mm wall that warped in print. Do not repeat that:
+build the barrel at OD 10 (thread major 10) with a 15 mm flange and a 15 mm cap.
+
 **You** decide the underspecified details: part heights, thread pitch/turns/profile,
 radial clearance, print orientation, wall thicknesses. The baseline run interpreted
 this as: part A = flanged bolt body 6 mm tall with external thread, part B = cap
 4 mm tall with internal thread, 60° trapezoidal thread profile, pitch 2 mm,
-0.05 mm radial clearance, support-free orientation per part. You may adopt or refine
-that; refine it across attempts when validation demands it. The tools never see this
-prompt — only your generation request does.
+0.05 mm radial clearance, support-free orientation per part (the rev-3 OD reading
+above supersedes any flange-OD-10 inference). You may adopt or refine that; refine
+it across attempts when validation demands it. The tools never see this prompt —
+only your generation request does.
 
 ## 2. The request contract (how to write a build request)
 
@@ -138,7 +147,7 @@ The grommet PASSES when `validate` reports `pass: true`, i.e. all of:
 2. ≥2 named parts (part_a, part_b);
 3. each part watertight;
 4. each part winding-consistent;
-5. bbox within ±0.2 mm of the 10×10×6 envelope (6.3 bore);
+5. bbox within ±0.2 mm of the 15×15×6 envelope (10 mm barrel, 6.3 bore);
 6. volume within ±10% of the golden reference (per part);
 7. thread radial clearance within the 0.02–0.15 mm band;
 8. zero part interpenetration (kernel-level; the validator delegates this — a
