@@ -12,6 +12,11 @@ from .threads import (
     threaded_bolt,
     threaded_nut,
 )
+from .export import (
+    shape_to_trimesh,
+    write_grouped_obj,
+    export_parts,
+)
 
 __all__ = [
     "thread_ridge",
@@ -19,4 +24,7 @@ __all__ = [
     "internal_thread_cutter",
     "threaded_bolt",
     "threaded_nut",
+    "shape_to_trimesh",
+    "write_grouped_obj",
+    "export_parts",
 ]

@@ -7,3 +7,7 @@ __pycache__/
 
 # Generated test fixtures (regenerate: tools/make_fixtures.py)
 tools/fixtures/
+
+# Pipeline run artifacts (intermediates). Final acceptance meshes + report
+# are force-added at T10 per plan D9.
+artifacts/
