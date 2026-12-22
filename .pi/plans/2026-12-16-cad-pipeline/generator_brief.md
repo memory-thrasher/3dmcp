@@ -23,6 +23,19 @@ The flange is a comfortable **15 mm** diameter, and part B (cap) is adjusted to 
 over the 6.3 mm bore — a 0.525 mm wall that warped in print. Do not repeat that:
 build the barrel at OD 10 (thread major 10) with a 15 mm flange and a 15 mm cap.
 
+**Rev 4 print-fit refinement (user, 2026-12-19) — the rev-3 grommet printed
+visibly correct but would NOT screw together.** Cause: FDM threads print roughly
+0.1–0.3 mm oversize (extrusion bulge), so the rev-3 design clearance — 0.05 mm
+radial / 0.10 mm diametral — went negative in print and the parts bound. Build the
+print-fit refinement for this run (the spec's `fit` section and the `part_a` /
+`part_b` notes carry these values):
+- **Radial clearance 0.15 mm (0.30 mm diametral)** between bolt and cap threads —
+  pass it as `clearance=` to `cadlib.internal_thread_cutter`. Tunable 0.10–0.25 mm.
+- **Deeper thread:** root Ø8.9 (thread depth 0.55 mm radial), not the shallow Ø9.35.
+- **Bore flares:** conical countersinks at both mouths of part A's 6.3 mm bore to
+  lead a cable in — bottom (flange side) Ø6.3→Ø9.0 over 1.2 mm, top (shank side)
+  Ø6.3→Ø7.2 over 0.5 mm. Cut them with `build123d` `Cone` solids.
+
 **You** decide the underspecified details: part heights, thread pitch/turns/profile,
 radial clearance, print orientation, wall thicknesses. The baseline run interpreted
 this as: part A = flanged bolt body 6 mm tall with external thread, part B = cap
@@ -83,7 +96,8 @@ helix by hand (plan D2 — hand-rolled threads are the top failure mode).
 - Bolt and cap thread **bands must coincide in height**. A ridge band longer than
   the groove band crosses the groove's top trim plane and collides (interference).
 - Radial `clearance` between bolt and cap must land in the spec band
-  (0.02–0.15 mm); 0.05 mm is the baseline's estimate and a good default.
+  (0.02–0.25 mm); rev 4 uses **0.15 mm** (0.30 mm diametral) because FDM threads
+  print oversize — 0.05 mm (the baseline's estimate) binds in print.
 
 ## 4. build123d cheatsheet (supported subset)
 
@@ -149,7 +163,7 @@ The grommet PASSES when `validate` reports `pass: true`, i.e. all of:
 4. each part winding-consistent;
 5. bbox within ±0.2 mm of the 15×15×6 envelope (10 mm barrel, 6.3 bore);
 6. volume within ±10% of the golden reference (per part);
-7. thread radial clearance within the 0.02–0.15 mm band;
+7. thread radial clearance within the 0.02–0.25 mm band (rev 4 design: 0.15);
 8. zero part interpenetration (kernel-level; the validator delegates this — a
    clean `pass: true` on the mesh gate plus a sane build is the practical bar).
 

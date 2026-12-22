@@ -1,8 +1,8 @@
 {
-  "_comment": "Grommet spec-as-data (plan D3/D10), rev 3. REV 3 (2026-12-19, Sid's clarification): the seed prompt's 'OD 10' is the BARREL (thread major) diameter, not the flange. Rev 1/2 misread it as the flange OD, leaving an OD-8 barrel over the 6.3 bore - a 0.525 mm wall that warped in print. Rev 3: barrel thread major 10 / root 9.35, flange and cap OD 15. Derived from baseline/NOTES_qwen_direct.md (design layer) + Sid's dimension clarification; the golden reference (tools/reference_grommet.py) encodes the physically consistent realization. Validation ground truth only - never fed to the generator. 'checks' holds D10 registry defaults; per-run declarations from the generator override these. expected_volumes_mm3 is seeded by reference_grommet.py --seed-spec from the golden reference build.",
+  "_comment": "Grommet spec-as-data (plan D3/D10), rev 4. REV 4 (2026-12-19, print-fit refinement): the rev-3 grommet printed visibly correct but would not screw together - the 0.05 mm radial (0.10 mm diametral) clearance was too tight for FDM (printed threads run ~0.1-0.3 mm oversize from extrusion bulge, so real clearance went negative and the parts bound). Rev 4: clearance 0.15 mm radial (0.30 diametral), thread deepened (root 9.35 -> 8.9), conical flares added to both bore mouths to lead a cable in. REV 3 (2026-12-19, Sid's clarification): the seed prompt's 'OD 10' is the BARREL (thread major) diameter, not the flange. Rev 1/2 misread it as the flange OD, leaving an OD-8 barrel over the 6.3 bore - a 0.525 mm wall that warped in print. Rev 3: barrel thread major 10 / root 9.35, flange and cap OD 15. Derived from baseline/NOTES_qwen_direct.md (design layer) + Sid's dimension clarification; the golden reference (tools/reference_grommet.py) encodes the physically consistent realization. Validation ground truth only - never fed to the generator. 'checks' holds D10 registry defaults; per-run declarations from the generator override these. expected_volumes_mm3 is seeded by reference_grommet.py --seed-spec from the golden reference build.",
   "name": "grommet",
   "units": "mm",
-  "source_interpretation": "baseline/NOTES_qwen_direct.md dimensional interpretation + Sid rev-3 OD clarification (2026-12-19)",
+  "source_interpretation": "baseline/NOTES_qwen_direct.md dimensional interpretation + Sid rev-3 OD clarification + Sid rev-4 print-fit refinement (2026-12-19)",
   "parts": {
     "part_a": {
       "role": "flanged body with external thread (bolt side)",
@@ -17,11 +17,11 @@
         "pitch": 2.0,
         "turns": 1.5,
         "major_diameter": 10.0,
-        "root_diameter": 9.35,
+        "root_diameter": 8.9,
         "band_z": 2.0,
         "band_height": 3.0
       },
-      "_notes": "rev 3: OD 10 is the BARREL (thread major) diameter, not the flange. Flange is a comfortable 15 mm. Wall bore->thread-root = (9.35-6.3)/2 = 1.525 mm."
+      "_notes": "rev 4: OD 10 is the BARREL (thread major) diameter, not the flange; flange is 15 mm. Thread deepened for print-fit: root 8.9 (depth 0.55 mm radial), wall bore->thread-root = (8.9-6.3)/2 = 1.3 mm. Conical flares at both bore mouths lead a cable in: bottom (flange side) OD 6.3 -> 9.0 over 1.2 mm, top (shank side) OD 6.3 -> 7.2 over 0.5 mm."
     },
     "part_b": {
       "role": "cap with internal thread",
@@ -34,13 +34,18 @@
         "band_z_own_frame": 0.0,
         "band_height": 3.0
       },
-      "_notes": "assembled at frame z 2..6 (own frame + 2.0). OD 15 matching the flange. Groove band matches the bolt's 1.5-turn band; the portion above the skirt is swallowed by the plate passage. Cap passage is 10.2 mm diameter (r = bolt crest 5.0 + 0.10) so the bolt's unengaged ridge clears the plate; a 6.3 mm passage through a threaded cap is geometrically impossible given the bolt root diameter 9.35. The 6.3 mm bore lives in part_a."
+      "_notes": "assembled at frame z 2..6 (own frame + 2.0). OD 15 matching the flange. Groove band matches the bolt's 1.5-turn band; the portion above the skirt is swallowed by the plate passage. Cap passage is 10.4 mm diameter (r = bolt crest 5.0 + 0.15 clearance + 0.05 margin) so the bolt's unengaged ridge clears the plate; a 6.3 mm passage through a threaded cap is geometrically impossible given the bolt root diameter 8.9. The 6.3 mm bore lives in part_a."
     }
   },
   "assembly": {
     "coaxial_axis": "z",
     "part_b_frame_offset_z": 2.0,
     "continuous_bore_part_a": 6.3
+  },
+  "fit": {
+    "radial_clearance_mm": 0.15,
+    "diametral_clearance_mm": 0.30,
+    "note": "rev 4 FDM print-fit. Rev 3 used 0.05 mm radial (0.10 diametral), which bound in print because FDM threads run ~0.1-0.3 mm oversize. Tunable: 0.10-0.25 mm radial."
   },
   "checks": {
     "bbox": {
@@ -51,13 +56,13 @@
     },
     "part_count": 2,
     "expected_volumes_mm3": {
-      "part_a": 449.1,
-      "part_b": 400.389
+      "part_a": 409.422,
+      "part_b": 395.048
     },
     "volume_window_pct": 10.0,
     "clearance_band_mm": {
       "min": 0.02,
-      "max": 0.15
+      "max": 0.25
     },
     "interference_mm3_max": 1e-06,
     "symmetry": {

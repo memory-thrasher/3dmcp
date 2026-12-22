@@ -44,7 +44,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from build123d import Align, Cylinder, Location, export_stl
+from build123d import Align, Cone, Cylinder, Location, export_stl
 import trimesh
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -54,12 +54,20 @@ ROOT = Path(__file__).parent.parent
 SPEC_PATH = ROOT / "specs" / "grommet.json"
 ARTIFACTS = ROOT / "artifacts" / "reference"
 
-# Grommet parameters (rev 3: barrel OD 10, flange OD 15 — Sid's clarification).
+# Grommet parameters (rev 4: print-fit refinement — deeper thread, wider
+# FDM clearance, bore flares; barrel OD 10 / flange OD 15 unchanged).
 PITCH = 2.0
 MAJOR_R = 5.0            # barrel thread major radius (OD 10)
-ROOT_R = 4.675           # barrel thread root radius (OD 9.35)
-CLEARANCE = 0.05
+ROOT_R = 4.45            # barrel thread root radius (OD 8.9) — deeper thread
+CLEARANCE = 0.15         # radial bolt<->cap clearance (0.30 mm diametral; FDM)
 BORE_R = 3.15
+# Bore flares (countersinks) so a cable can be led into the barrel from either
+# mouth. Bottom (flange side) is generous — the flange is OD 15 so the wall is
+# ample; top (shank side) is modest to preserve the thinner shank wall.
+FLARE_BOTTOM_R = 4.5     # bottom flare mouth radius (OD 9.0)
+FLARE_BOTTOM_H = 1.2
+FLARE_TOP_R = 3.6        # top flare mouth radius (OD 7.2)
+FLARE_TOP_H = 0.5
 BOLT_BAND_H = 3.0        # 1.5 turns
 BOLT_BAND_Z = 2.0
 BOLT_CORE_H = 6.0
@@ -82,7 +90,8 @@ CAP_FRAME_OFFSET = 2.0   # assembled z of the cap's own frame origin
 
 
 def build_part_a():
-    """Flanged bolt body: threaded spigot + flange disc, bore cut through."""
+    """Flanged bolt body: threaded spigot + flange disc, bore cut through,
+    with conical flares (countersinks) at both bore mouths to lead a cable in."""
     bolt = threaded_bolt(MAJOR_R, ROOT_R, PITCH, BOLT_BAND_H,
                          band_z=BOLT_BAND_Z, core_height=BOLT_CORE_H)
     flange = Cylinder(FLANGE_R, FLANGE_H,
@@ -91,7 +100,17 @@ def build_part_a():
     bore = Cylinder(BORE_R, BOLT_CORE_H + 2.0,
                     align=(Align.CENTER, Align.CENTER, Align.MIN))
     bore = bore.moved(Location((0, 0, -1.0)))
-    return part.cut(bore)
+    part = part.cut(bore)
+    # Bottom flare (z 0..FLARE_BOTTOM_H): wide at the mouth (z 0), tapering to
+    # the bore radius at z FLARE_BOTTOM_H.
+    flare_b = Cone(FLARE_BOTTOM_R, BORE_R, FLARE_BOTTOM_H,
+                   align=(Align.CENTER, Align.CENTER, Align.MIN))
+    # Top flare (z BOLT_CORE_H-FLARE_TOP_H .. BOLT_CORE_H): bore radius at the
+    # bottom, wide at the top mouth (z BOLT_CORE_H).
+    flare_t = Cone(BORE_R, FLARE_TOP_R, FLARE_TOP_H,
+                   align=(Align.CENTER, Align.CENTER, Align.MIN))
+    flare_t = flare_t.moved(Location((0, 0, BOLT_CORE_H - FLARE_TOP_H)))
+    return part.cut(flare_b).cut(flare_t)
 
 
 def build_part_b():
