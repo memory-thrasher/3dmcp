@@ -2,6 +2,17 @@
 
 **Measured delta: +8 checks (baseline 0/8 → pipeline 8/8), on attempt 1 of 3.**
 
+**Rev 5 (2026-12-22) — barrel lengthening.** The rev-4 grommet threaded perfectly, but the barrel
+was only long enough for ~1 turn of engagement with a thick material wall, so the cap didn't get a
+full turn. Rev 5 lengthens **part A's barrel to 2.5 full turns** (5.0 mm thread band, z 2–7;
+part_a is now **8 mm tall**) while the **cap stays at 1.5 turns** (3.0 mm). The two thread bands are
+now *decoupled* — the bolt's extra thread overhangs the cap, clearing through the Ø10.4 plate
+passage (and above it), so interference stays at **0.00000000 mm³**. This revision was rebuilt from
+the golden reference and **independently verified**: kernel interference 0; BRepExtrema support
+radii 7.500 / 5.000 / **4.600 = root 4.45 + 0.15 clearance**; both flares present; both parts
+watertight. The generator acceptance re-run for rev 5 is **pending** — the rev-4 run passed attempt
+1 of 3 and the pipeline is model-agnostic.
+
 **Rev 4 (2026-12-22) — print-fit refinement.** The rev-3 grommet printed visibly correct but the
 two pieces **would not screw together**: its 0.05 mm radial (0.10 mm diametral) clearance was too
 tight for FDM, because printed threads run ~0.1–0.3 mm oversize (extrusion bulge), so the
@@ -22,7 +33,7 @@ prompt and beat the hand-composed baseline floor by the full margin. This is the
 deliverable; a partial or negative delta was a valid outcome, and the measurement is reported
 as-is.
 
-- **Date:** 2026-12-22 (rev 4) · **Repo:** `/home/sid/projects/3dmcp` · **Prompt:** the raw
+- **Date:** 2026-12-22 (rev 5) · **Repo:** `/home/sid/projects/3dmcp` · **Prompt:** the raw
   grommet request below, verbatim, to both agents (prompt-fairness rule).
 - **Render:** [`artifacts/acceptance_rev4/attempt_1/out/render.png`](../../artifacts/acceptance_rev4/attempt_1/out/render.png)
   (log-only, never pass/fail). Review package: [`review/`](../../review/).
@@ -33,10 +44,11 @@ as-is.
 |---|---|---|---|---|---|
 | 1 / 2 | misread "OD 10" as the **flange** OD | Ø8 / Ø7.35 | 0.05 mm | **0.525 mm** (warped) | 8/8 on the then-spec, wrong design intent |
 | 3 | "OD 10" = the **barrel** OD | Ø10 / Ø9.35 | 0.05 mm | 1.525 mm | 8/8, attempt 1 — printed OK but **would not screw together** |
-| **4** | print-fit: wider clearance, deeper thread, bore flares | Ø10 / **Ø8.9** | **0.15 mm** | 1.3 mm | **8/8, attempt 1 — assembles, cable leads in** |
+| 4 | print-fit: wider clearance, deeper thread, bore flares | Ø10 / **Ø8.9** | **0.15 mm** | 1.3 mm | 8/8, attempt 1 — assembles, cable leads in |
+| **5** | longer barrel: bolt **2.5 turns**, cap 1.5 turns (decoupled bands) | Ø10 / **Ø8.9** | **0.15 mm** | 1.3 mm | **reference rebuilt + independently verified; generator re-run pending** |
 
 Rev 1/2 and rev 3 are superseded (kept for the audit trail); the spec, golden reference, generator
-brief and this report were all updated for rev 4.
+brief and this report were all updated for rev 5.
 
 ## The prompt (verbatim, both agents)
 
@@ -61,6 +73,10 @@ Both scores independently re-verified by the main session.
 | 7 | Thread radial clearance in 0.02–0.25 mm band | ✗ | ✓ | 0.15 mm, cadlib-guaranteed |
 | 8 | Zero part interpenetration (kernel-level) | ✗ | ✓ | **0.00000000 mm³** OCCT boolean |
 | | **Score** | **0 / 8** | **8 / 8** | **delta +8** |
+
+> **Rev 5 note:** the table above is the rev-4 generator acceptance (the last full run). Rev 5
+> changes the envelope to **15×15×8** and the volumes to **482.01 / 395.05 mm³**; its geometry is
+> verified via the golden reference + independent kernel checks, and the generator re-run is pending.
 
 ## Run details (rev 4)
 

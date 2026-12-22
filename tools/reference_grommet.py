@@ -68,9 +68,10 @@ FLARE_BOTTOM_R = 4.5     # bottom flare mouth radius (OD 9.0)
 FLARE_BOTTOM_H = 1.2
 FLARE_TOP_R = 3.6        # top flare mouth radius (OD 7.2)
 FLARE_TOP_H = 0.5
-BOLT_BAND_H = 3.0        # 1.5 turns
+BOLT_BAND_H = 5.0        # 2.5 turns (rev 5: 2+ full turns so a thick material
+                         # wall still leaves the cap a full turn of engagement)
 BOLT_BAND_Z = 2.0
-BOLT_CORE_H = 6.0
+BOLT_CORE_H = 8.0        # core runs 1 mm past the band top (z 7) -> part_a 8 mm
 FLANGE_R = 7.5           # flange OD 15
 FLANGE_H = 2.0
 CAP_OUTER_R = 7.5        # cap OD 15 (matching the flange)
@@ -83,7 +84,11 @@ CAP_PLATE_T = 1.5        # 4.0 - 2.5
 # portion above the skirt is swallowed by the plate passage, which must
 # clear the bolt crest with margin: passage radius = major_r + clearance
 # + margin, starting 0.05 below the plate interface.
-CAP_BAND_H = BOLT_BAND_H
+# Cap groove band is DECOUPLED from the bolt band (rev 5): the cap keeps a
+# 1.5-turn (3.0 mm) internal thread while the bolt carries 2.5 turns. The bolt's
+# extra thread overhangs the cap: z 4.45..6 sits inside the plate passage
+# (r 5.20 > crest 5.0) and z 6..7 is above the cap, so interference stays zero.
+CAP_BAND_H = 3.0         # 1.5 turns
 CAP_PASSAGE_R = MAJOR_R + CLEARANCE + 0.05
 CAP_PASSAGE_OVERLAP = 0.05
 CAP_FRAME_OFFSET = 2.0   # assembled z of the cap's own frame origin
@@ -170,10 +175,10 @@ def main() -> int:
         # Bounding boxes (assembled frame).
         ba = ma.bounds
         bb = mb.bounds
-        check("part_a: bbox 15 x 15 x 6",
+        check("part_a: bbox 15 x 15 x 8",
               abs((ba[1][0] - ba[0][0]) - 15.0) < 0.02
               and abs((ba[1][1] - ba[0][1]) - 15.0) < 0.02
-              and abs((ba[1][2] - ba[0][2]) - 6.0) < 1e-3,
+              and abs((ba[1][2] - ba[0][2]) - 8.0) < 1e-3,
               f"extents={ba[1] - ba[0]}")
         check("part_b: bbox 15 x 15 x 4 at z 2..6",
               abs((bb[1][0] - bb[0][0]) - 15.0) < 0.02

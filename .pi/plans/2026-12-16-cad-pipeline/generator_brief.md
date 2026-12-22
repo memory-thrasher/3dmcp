@@ -36,6 +36,17 @@ print-fit refinement for this run (the spec's `fit` section and the `part_a` /
   lead a cable in — bottom (flange side) Ø6.3→Ø9.0 over 1.2 mm, top (shank side)
   Ø6.3→Ø7.2 over 0.5 mm. Cut them with `build123d` `Cone` solids.
 
+**Rev 5 barrel lengthening (user, 2026-12-22) — the rev-4 grommet threaded perfectly,
+but the barrel was only long enough for ~1 turn of engagement with a thick material
+wall, so the cap didn't get a full turn.** Lengthen part A's barrel to **2.5 full
+turns** (5.0 mm thread band, z 2..7; part_a is now **8 mm tall**, its core running
+1 mm past the band top) while the **cap stays at 1.5 turns** (3.0 mm band). The bands
+are now *decoupled* — pass `band_height=5.0` to `threaded_bolt` and `band_height=3.0`
+(independently) to `internal_thread_cutter`; do NOT set the cap band equal to the bolt
+band. The bolt's extra thread overhangs the cap: it must clear through the cap's plate
+passage (radius = bolt crest + clearance + 0.05) and above the cap — see the relaxed
+band rule in §3. Volumes: part_a 482.01 mm³, part_b 395.05 mm³.
+
 **You** decide the underspecified details: part heights, thread pitch/turns/profile,
 radial clearance, print orientation, wall thicknesses. The baseline run interpreted
 this as: part A = flanged bolt body 6 mm tall with external thread, part B = cap
@@ -93,8 +104,13 @@ helix by hand (plan D2 — hand-rolled threads are the top failure mode).
   helpers if you need them.
 
 **Two hard-won rules** (measured, not optional):
-- Bolt and cap thread **bands must coincide in height**. A ridge band longer than
-  the groove band crosses the groove's top trim plane and collides (interference).
+- Bolt and cap thread bands do **NOT** have to coincide in height (rev 5). The bolt
+  band may be longer than the cap's groove band (e.g. bolt 2.5 turns vs cap 1.5)
+  **provided the bolt's overhanging thread clears the cap**: the overhang must pass
+  through the cap's plate passage (whose radius must exceed the bolt crest radius)
+  and/or lie above the cap. If the overhang enters the cap's *narrow bore* region it
+  crosses the groove's top trim plane and collides — that was the rev-4 failure mode
+  the old "bands must coincide" heuristic was guarding against.
 - Radial `clearance` between bolt and cap must land in the spec band
   (0.02–0.25 mm); rev 4 uses **0.15 mm** (0.30 mm diametral) because FDM threads
   print oversize — 0.05 mm (the baseline's estimate) binds in print.
@@ -161,7 +177,8 @@ The grommet PASSES when `validate` reports `pass: true`, i.e. all of:
 2. ≥2 named parts (part_a, part_b);
 3. each part watertight;
 4. each part winding-consistent;
-5. bbox within ±0.2 mm of the 15×15×6 envelope (10 mm barrel, 6.3 bore);
+5. bbox within ±0.2 mm of the 15×15×8 envelope (10 mm barrel, 6.3 bore, rev-5
+   8 mm-tall part_a; was 15×15×6 before rev 5);
 6. volume within ±10% of the golden reference (per part);
 7. thread radial clearance within the 0.02–0.25 mm band (rev 4 design: 0.15);
 8. zero part interpenetration (kernel-level; the validator delegates this — a
