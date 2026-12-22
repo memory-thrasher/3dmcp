@@ -16,16 +16,21 @@ Source: Sid's directions, 2026-12-22 (rev 5). Verified against
   - e.g. OD 12 / ID 11 -> `sleeve_12_11.stl`.
 - **Open question (flagged to Sid):** the `grommet-{OD}-{ID}` convention assumes a
   round bore. A grommet with a *rectangular* internal window has no single ID number.
-  Interim name used: `grommet_6_5_2x2_7` (OD 6, window 5.2 x 2.7). **Awaiting Sid's
-  confirmation** — alternatives: `grommet_6_rect5_2x2_7`, or confirm the window width
-  (5.2) as the "ID".
+  Interim name used: `grommet_9_5_2x2_7` (OD 9, window 5.2 x 2.7). **Awaiting Sid's
+  confirmation** — alternatives: `grommet_9_rect5_2x2_7`, or confirm the window width
+  (5.2) as the "ID". (This grommet was originally specced at OD 6, which left only a
+  0.07 mm shell at the thread crests; Sid raised it to **OD 9** on 2026-12-22.)
 
 ## 2. Flange width (standardized)
 
 - Flange extends **5 mm beyond the OD on each side => +10 mm total** over the barrel
   OD. Flange OD = OD + 10.
-  - OD 12 grommet -> flange/cap OD 22. OD 6 grommet -> flange/cap OD 16.
+  - OD 12 grommet -> flange/cap OD 22. OD 9 grommet -> flange/cap OD 19.
 - Applied to grommets and flanged sleeves unless Sid says otherwise.
+- **Hole-fit sizing (Sid, 2026-12-22):** Sid drills with imperial bits, so size the
+  barrel OD to drop into a standard hole with a small margin — e.g. a nominal **Ø9**
+  print in a **3/8" (9.525 mm)** hole leaves ~0.5 mm diametral margin. Ask which hole
+  size a new grommet must fit before fixing its OD.
 
 ## 3. Thread turns
 

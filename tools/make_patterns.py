@@ -10,9 +10,11 @@ Applies the standing conventions in specs/CONVENTIONS.md:
 Patterns (5 STL files):
   1. grommet_12_6_5   OD 12 / ID 6.5, two-piece threaded   -> part_a + part_b
   2. sleeve_12_11     OD 12 / ID 11, one-piece, no thread  -> single STL
-  3. window grommet   OD 6, rectangular window 5.2 x 2.7   -> part_a + part_b
-     (interim name grommet_6_5_2x2_7 — the grommet-{OD}-{ID} convention assumes
-      a ROUND bore; awaiting Sid's confirmation for the rectangular case)
+  3. window grommet   OD 9, rectangular window 5.2 x 2.7   -> part_a + part_b
+     (interim name grommet_9_5_2x2_7 — the grommet-{OD}-{ID} convention assumes
+      a ROUND bore; awaiting Sid's confirmation for the rectangular case.
+      OD 9 chosen by Sid 2026-12-22: drops into a 3/8" (9.525 mm) drilled hole
+      with ~0.5 mm margin.)
 
 Usage:  .venv/bin/python tools/make_patterns.py
 """
@@ -190,21 +192,24 @@ def main():
                           flange_h=2.0, body_h=8.0)
     ok &= export(sleeve, "sleeve_12_11.stl")
 
-    # 3) window grommet — OD 6, rectangular window 5.2 x 2.7 (interim name)
-    print("[3] grommet_6_5_2x2_7 (window grommet, INTERIM NAME)")
+    # 3) window grommet — OD 9, rectangular window 5.2 x 2.7 (interim name).
+    #    OD 9 (Sid, 2026-12-22): drops into a 3/8" (9.525 mm) drilled hole with
+    #    ~0.5 mm margin; the window corners (r 2.93) sit inside the thread root
+    #    (r 3.95) so the threads stay intact and printable.
+    print("[3] grommet_9_5_2x2_7 (window grommet, INTERIM NAME)")
     pa_w, pb_w = build_window_grommet(
-        major_r=3.0, root_r=2.70,                       # OD 6, depth 0.30
+        major_r=4.5, root_r=3.95,                       # OD 9, depth 0.55
         win_w=5.2, win_h=2.7,                           # rectangular window
-        flange_r=8.0, flange_h=2.0,                     # flange/cap OD 16
-        bolt_band_h=4.0, bolt_band_z=2.0, bolt_core_h=7.0,   # 2 turns
-        cap_outer_r=8.0, cap_h=4.0, cap_skirt_h=2.5, cap_plate_t=1.5,
+        flange_r=9.5, flange_h=2.0,                     # flange/cap OD 19
+        bolt_band_h=5.0, bolt_band_z=2.0, bolt_core_h=8.0,   # 2.5 turns
+        cap_outer_r=9.5, cap_h=4.0, cap_skirt_h=2.5, cap_plate_t=1.5,
         cap_band_h=3.0,                                 # cap 1.5 turns
-        cap_passage_r=3.0 + CLEARANCE + 0.05, cap_passage_overlap=0.05,
-        bot_flare_w=6.0, bot_flare_hrect=3.4, bot_flare_axial=1.2,
-        top_flare_w=5.4, top_flare_hrect=2.9, top_flare_axial=0.5,
+        cap_passage_r=4.5 + CLEARANCE + 0.05, cap_passage_overlap=0.05,
+        bot_flare_w=6.5, bot_flare_hrect=4.0, bot_flare_axial=1.2,
+        top_flare_w=6.0, top_flare_hrect=3.2, top_flare_axial=0.5,
     )
-    ok &= export(pa_w, "grommet_6_5_2x2_7_part_a.stl")
-    ok &= export(pb_w, "grommet_6_5_2x2_7_part_b.stl")
+    ok &= export(pa_w, "grommet_9_5_2x2_7_part_a.stl")
+    ok &= export(pb_w, "grommet_9_5_2x2_7_part_b.stl")
     inter_w = interference(pa_w, pb_w.moved(Location((0, 0, 2.0))))
     print(f"  assembly interference = {inter_w:.9f} mm^3")
     ok &= inter_w < 1e-6
