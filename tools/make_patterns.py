@@ -6,14 +6,19 @@ Applies the standing conventions in specs/CONVENTIONS.md:
   - bolt barrel >= 2 full thread turns, cap ~1.5 turns
   - radial clearance 0.15 mm (FDM), thread depth ~0.55 mm (OD-10/12 family)
   - flares at both mouths so a cable leads in
+  - hexagonal flange/cap outer profile for finger grip on future two-piece
+    grommets (Sid, 2026-12-23; CONVENTIONS.md §2)
 
-Patterns (5 STL files). Naming: fields joined with '-', a decimal '.' becomes
+Patterns (7 STL files). Naming: fields joined with '-', a decimal '.' becomes
 '_', rectangle dimensions joined with 'x', multipart suffix '-part_X':
   1. grommet-12-6_5      OD 12 / ID 6.5, two-piece threaded  -> -part_a + -part_b
   2. sleeve-12-11        OD 12 / ID 11, one-piece, no thread -> single STL
   3. grommet-9-5_2x2_7   OD 9, rectangular window 5.2 x 2.7  -> -part_a + -part_b
      (OD 9 chosen by Sid 2026-12-22: drops into a 3/8" (9.525 mm) drilled hole
       with ~0.5 mm margin.)
+  4. grommet-13-7        OD 13 / ID 7, two-piece threaded, HEX flange+cap
+     (first grommet of the new generation: hex grip profile per
+      CONVENTIONS.md §2; across-flats = OD + 10 = 23 mm.)
 
 Usage:  .venv/bin/python tools/make_patterns.py
 """
@@ -26,8 +31,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import numpy as np
 import trimesh
 from build123d import (
-    Align, Box, Cone, Cylinder, Location, Plane, Rectangle,
-    BuildPart, BuildSketch, loft, export_stl,
+    Align, Box, Cone, Cylinder, Location, Plane, Rectangle, RegularPolygon,
+    BuildPart, BuildSketch, extrude, loft, export_stl,
 )
 import cadlib
 from cadlib.export import shape_to_trimesh
@@ -51,18 +56,35 @@ def rect_frustum(w0, h0, w1, h1, height):
     return bp.part
 
 
+def hex_prism(across_flats, height):
+    """Hexagonal prism z 0..height, centered on the axis — the grip profile
+    for flanges and caps (Sid, 2026-12-23): flat faces to grip by hand."""
+    with BuildPart() as bp:
+        with BuildSketch(Plane.XY) as _s:
+            RegularPolygon(across_flats / 2.0, 6, major_radius=False)
+        extrude(amount=height)
+    return bp.part
+
+
 # --------------------------------------------------------------------------
-# two-piece threaded grommet with a ROUND bore (grommet-12-6_5)
+# two-piece threaded grommet (round bore). hex_outer=True gives the flange
+# and cap a hexagonal outer profile (across-flats = 2 * flange_r /
+# cap_outer_r); flange_r / cap_outer_r are then the apothem, not the
+# circumradius.
 # --------------------------------------------------------------------------
-def build_round_grommet(major_r, root_r, bore_r, flange_r, flange_h,
-                        bolt_band_h, bolt_band_z, bolt_core_h,
-                        cap_outer_r, cap_h, cap_skirt_h, cap_plate_t,
-                        cap_band_h, cap_passage_r, cap_passage_overlap,
-                        flare_bot_r, flare_bot_h, flare_top_r, flare_top_h):
+def build_threaded_grommet(major_r, root_r, bore_r, flange_r, flange_h,
+                           bolt_band_h, bolt_band_z, bolt_core_h,
+                           cap_outer_r, cap_h, cap_skirt_h, cap_plate_t,
+                           cap_band_h, cap_passage_r, cap_passage_overlap,
+                           flare_bot_r, flare_bot_h, flare_top_r, flare_top_h,
+                           hex_outer=False):
     # part_a: threaded spigot + flange, round bore cut through, conical flares
     bolt = cadlib.threaded_bolt(major_r, root_r, PITCH, bolt_band_h,
                                 band_z=bolt_band_z, core_height=bolt_core_h)
-    flange = Cylinder(flange_r, flange_h, align=ALIGN)
+    if hex_outer:
+        flange = hex_prism(2.0 * flange_r, flange_h)
+    else:
+        flange = Cylinder(flange_r, flange_h, align=ALIGN)
     part_a = bolt.fuse(flange)
     bore = Cylinder(bore_r, bolt_core_h + 2.0, align=ALIGN).moved(
         Location((0, 0, -1.0)))
@@ -74,7 +96,10 @@ def build_round_grommet(major_r, root_r, bore_r, flange_r, flange_h,
 
     # part_b: cap in its own frame (z 0..cap_h); core runs through the plate,
     # the (wider) plate passage re-drills the plate region
-    blank = Cylinder(cap_outer_r, cap_h, align=ALIGN)
+    if hex_outer:
+        blank = hex_prism(2.0 * cap_outer_r, cap_h)
+    else:
+        blank = Cylinder(cap_outer_r, cap_h, align=ALIGN)
     cutter = cadlib.internal_thread_cutter(major_r, root_r, PITCH, cap_band_h,
                                            clearance=CLEARANCE, band_z=0.0)
     cap = blank.cut(cutter)
@@ -169,7 +194,7 @@ def main():
 
     # 1) grommet-12-6_5 — OD 12 / ID 6.5, flange+cap OD 22 (+10 standard)
     print("[1] grommet-12-6_5")
-    pa, pb = build_round_grommet(
+    pa, pb = build_threaded_grommet(
         major_r=6.0, root_r=5.45, bore_r=3.25,          # OD 12 / bore 6.5
         flange_r=11.0, flange_h=2.0,                    # flange/cap OD 22
         bolt_band_h=5.0, bolt_band_z=2.0, bolt_core_h=8.0,   # 2.5 turns
@@ -212,6 +237,29 @@ def main():
     inter_w = interference(pa_w, pb_w.moved(Location((0, 0, 2.0))))
     print(f"  assembly interference = {inter_w:.9f} mm^3")
     ok &= inter_w < 1e-6
+
+    # 4) grommet-13-7 — OD 13 / ID 7, two-piece threaded with a HEXAGONAL
+    #    flange+cap (grip profile, CONVENTIONS.md §2, Sid 2026-12-23).
+    #    Across-flats = OD + 10 = 23 mm: each flat sits 5 mm beyond the
+    #    barrel OD, matching the flange-width rule. First grommet of the
+    #    hex-grip generation.
+    print("[4] grommet-13-7 (hex grip)")
+    pa_h, pb_h = build_threaded_grommet(
+        major_r=6.5, root_r=5.95, bore_r=3.5,           # OD 13 / bore 7.0
+        flange_r=11.5, flange_h=2.0,                    # across-flats 23
+        bolt_band_h=5.0, bolt_band_z=2.0, bolt_core_h=8.0,   # 2.5 turns
+        cap_outer_r=11.5, cap_h=4.0, cap_skirt_h=2.5, cap_plate_t=1.5,
+        cap_band_h=3.0,                                 # cap 1.5 turns
+        cap_passage_r=6.5 + CLEARANCE + 0.05, cap_passage_overlap=0.05,
+        flare_bot_r=5.0, flare_bot_h=1.2,               # bottom flare OD 10
+        flare_top_r=4.1, flare_top_h=0.5,               # top flare OD 8.2
+        hex_outer=True,
+    )
+    ok &= export(pa_h, "grommet-13-7-part_a.stl")
+    ok &= export(pb_h, "grommet-13-7-part_b.stl")
+    inter_h = interference(pa_h, pb_h.moved(Location((0, 0, 2.0))))
+    print(f"  assembly interference = {inter_h:.9f} mm^3")
+    ok &= inter_h < 1e-6
 
     print()
     print("ALL PATTERNS BUILT" if ok else "SOME CHECKS FAILED")
