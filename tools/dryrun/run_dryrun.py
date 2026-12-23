@@ -12,6 +12,7 @@ Run: .venv/bin/python tools/dryrun/run_dryrun.py
 """
 from __future__ import annotations
 
+import json
 import shutil
 import sys
 from pathlib import Path
@@ -56,8 +57,17 @@ def main():
     check("wrong_dims: validate fails on dims", rep["pass"] is False and {"bbox", "volume_window"} <= failed,
           f"failed={sorted(failed)}")
     bbox_detail = next((c for c in rep["checks"] if c["name"] == "bbox"), {})
+    _detail = bbox_detail.get("detail", "")
+    # Spec-driven, not a hard-coded constant: rev 3 changed the expected bbox
+    # from 10x10x6 to 15x15x8 ("barrel OD 10 / flange OD 15") but this check
+    # still grepped for "10.0" and silently rotted.  Read the expected dims from
+    # the spec so the check tracks it.  The detail must quote the spec's expected
+    # bbox dimensions - that expected-vs-got pair is the feedback the agent needs.
+    _exp_bbox = json.loads(SPEC.read_text())["checks"]["bbox"]
     check("wrong_dims: bbox reports expected-vs-got",
-          "10.0" in bbox_detail.get("detail", ""), bbox_detail.get("detail", ""))
+          all(str(float(_exp_bbox[ax])) in _detail
+              for ax in "xyz" if _exp_bbox.get(ax) is not None),
+          _detail)
 
     # 3. good -> build ok, validate passes full gate
     out = OUT_ROOT / "good"
