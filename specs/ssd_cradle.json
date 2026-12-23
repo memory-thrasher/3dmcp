@@ -1,0 +1,15 @@
+{
+  "_comment": "Acceptance spec for the 2.5in SSD wall cradle (tools/make_ssd_cradle.py). The overhang budget is the printability gate Sid asked for: it reports the surface area of faces too shallow to print unsupported and fails past max_area_mm2. ORIENTATION MATTERS. The cradle is designed to print BACKPLATE-FLAT (the trapezoid plate lying on the bed, build axis = +Y as mounted); the apron then sits directly under every rib so nothing cantilevers. In that orientation the only overhangs are the upper quadrants of the four M3 screw holes (~42 mm^2 at a 45deg threshold). Printed SHELF-FLAT (build axis +Z) the shelf underside becomes a ~7400 mm^2 unsupported ceiling, so this spec pins axis=y. Lower angle_deg to count shallower (worse) faces; PrusaSlicer's own default threshold is 55deg.",
+  "name": "ssd_cradle",
+  "units": "mm",
+  "checks": {
+    "part_count": 1,
+    "bbox": { "x": 104.0, "y": 76.0, "z": 58.0, "tolerance": 0.2 },
+    "overhang": {
+      "axis": "y",
+      "angle_deg": 45.0,
+      "bed_tol_mm": 0.05,
+      "max_area_mm2": 100.0
+    }
+  }
+}

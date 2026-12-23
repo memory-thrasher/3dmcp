@@ -437,6 +437,64 @@ def check_normals(ctx):
     return CheckResult("normals_consistent", ok, detail, per_part=per_part)
 
 
+@register("overhang", "overall", "overhang")
+def check_overhang(ctx):
+    """Optional overhang report: total surface area of faces too horizontal to
+    print unsupported.  Off unless the spec declares a `checks.overhang` block.
+
+    Config (spec `checks.overhang`):
+      axis          build direction: "x"/"y"/"z" or a 3-vector.  Default "z".
+      angle_deg     overhang-angle threshold measured FROM VERTICAL (the build
+                    direction): 0 deg = vertical wall (self-supporting),
+                    90 deg = horizontal ceiling.  A face counts as an overhang
+                    when its angle-from-vertical EXCEEDS angle_deg.  Default 45
+                    (the classic FDM rule / Cura default; PrusaSlicer ships 55).
+      bed_tol_mm    faces whose lowest point sits within this of the part's
+                    minimum along the build axis rest ON the bed (first layer,
+                    supported by the plate) and are NOT overhangs.  Default 0.05.
+      max_area_mm2  optional: fail once the reported area exceeds this.
+
+    Reports the overhang surface area (mm^2) so it can be checked against a
+    chosen threshold — the mesh-side analogue of a slicer's support-overhang
+    threshold.  Lowering angle_deg counts more (shallower) faces.  Bed contact
+    is excluded so the number reflects faces that actually need support.
+    """
+    cfg = ctx["spec"].get("overhang")
+    if not cfg:
+        return CheckResult("overhang", True, "not enabled (no checks.overhang in spec)")
+    axis = cfg.get("axis", "z")
+    if isinstance(axis, str):
+        axis = {"x": (1.0, 0.0, 0.0), "y": (0.0, 1.0, 0.0),
+                "z": (0.0, 0.0, 1.0)}[axis.strip().lower()]
+    b = np.asarray(axis, dtype=float)
+    b = b / np.linalg.norm(b)
+    angle_thr = float(cfg.get("angle_deg", 45.0))
+    bed_tol = float(cfg.get("bed_tol_mm", 0.05))
+    max_area = cfg.get("max_area_mm2")
+    sin_thr = float(np.sin(np.radians(angle_thr)))
+    total = 0.0
+    per_part = {}
+    for name, m in ctx["meshes"].items():
+        down = -(m.face_normals @ b)      # >0 for faces tilted toward the bed
+        areas = m.area_faces
+        coord = m.vertices @ b            # build-axis coordinate per vertex
+        on_bed = coord[m.faces].min(axis=1) <= coord.min() + bed_tol
+        over_area = float(areas[(down > sin_thr) & (~on_bed)].sum())
+        per_part[name] = round(over_area, 2)
+        total += over_area
+    if max_area is None:
+        ok, verdict = True, "informational"
+    else:
+        ok = total <= float(max_area)
+        verdict = "within limit" if ok else "EXCEEDS limit"
+    detail = (f"overhang area={total:.1f}mm^2 "
+              f"(build axis={tuple(float(x) for x in b)}, "
+              f"faces >{angle_thr}deg from vertical, bed contact excluded)")
+    if max_area is not None:
+        detail += f"; max={max_area}mm^2 -> {verdict}"
+    return CheckResult("overhang", ok, detail, per_part=per_part)
+
+
 # --- kernel-level checks (delegated; not evaluable from a mesh) -------------
 
 @register("clearance_band", "kernel", "clearance_band_mm")
