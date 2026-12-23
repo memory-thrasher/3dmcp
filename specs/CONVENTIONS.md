@@ -9,17 +9,23 @@ Source: Sid's directions, 2026-12-22 (rev 5). Verified against
 
 ## 1. File naming
 
-- Two-piece grommets: `grommet-{OD}-{ID}` where **OD and ID are the barrel thread
-  major diameter and the bore diameter in mm**. Replace `.` with `_`.
-  - e.g. OD 12 / ID 6.5 -> `grommet_12_6_5` (two files: `..._part_a.stl`, `..._part_b.stl`).
-- One-piece sleeves: `sleeve-{OD}-{ID}`, same `.` -> `_` rule.
-  - e.g. OD 12 / ID 11 -> `sleeve_12_11.stl`.
-- **Open question (flagged to Sid):** the `grommet-{OD}-{ID}` convention assumes a
-  round bore. A grommet with a *rectangular* internal window has no single ID number.
-  Interim name used: `grommet_9_5_2x2_7` (OD 9, window 5.2 x 2.7). **Awaiting Sid's
-  confirmation** — alternatives: `grommet_9_rect5_2x2_7`, or confirm the window width
-  (5.2) as the "ID". (This grommet was originally specced at OD 6, which left only a
-  0.07 mm shell at the thread crests; Sid raised it to **OD 9** on 2026-12-22.)
+- **Separators:** join fields with `-` (hyphen); a decimal point `.` inside a number
+  becomes `_` (underscore). This keeps the two distinguishable — with `_` alone,
+  `6_5_4` is ambiguous (6.5,4 or 6,5.4); with `-` + `_` it is not. (Sid, 2026-12-22.)
+- **Rectangle dimensions:** join with `x` (e.g. 5.2 x 2.7 -> `5_2x2_7`).
+- **Multipart suffix:** `-part_X`, where X is any letter/identifier (`-part_a`,
+  `-part_b`, …).
+- Two-piece grommets: `grommet-{OD}-{ID}` (OD = barrel thread major dia, ID = bore, mm).
+  - e.g. OD 12 / ID 6.5 -> `grommet-12-6_5` (files `grommet-12-6_5-part_a.stl`,
+    `grommet-12-6_5-part_b.stl`).
+- One-piece sleeves: `sleeve-{OD}-{ID}`, same rule.
+  - e.g. OD 12 / ID 11 -> `sleeve-12-11.stl`.
+- Rectangular-window grommets: the window takes the ID slot, dimensions joined with
+  `x` -> `grommet-{OD}-{W}x{H}`.
+  - e.g. OD 9 / window 5.2 x 2.7 -> `grommet-9-5_2x2_7` (files
+    `grommet-9-5_2x2_7-part_a.stl`, `...-part_b.stl`). (This grommet was originally
+    specced at OD 6, which left only a 0.07 mm shell at the thread crests; Sid raised
+    it to OD 9 on 2026-12-22.)
 
 ## 2. Flange width (standardized)
 

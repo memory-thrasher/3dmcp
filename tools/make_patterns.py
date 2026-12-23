@@ -7,13 +7,12 @@ Applies the standing conventions in specs/CONVENTIONS.md:
   - radial clearance 0.15 mm (FDM), thread depth ~0.55 mm (OD-10/12 family)
   - flares at both mouths so a cable leads in
 
-Patterns (5 STL files):
-  1. grommet_12_6_5   OD 12 / ID 6.5, two-piece threaded   -> part_a + part_b
-  2. sleeve_12_11     OD 12 / ID 11, one-piece, no thread  -> single STL
-  3. window grommet   OD 9, rectangular window 5.2 x 2.7   -> part_a + part_b
-     (interim name grommet_9_5_2x2_7 — the grommet-{OD}-{ID} convention assumes
-      a ROUND bore; awaiting Sid's confirmation for the rectangular case.
-      OD 9 chosen by Sid 2026-12-22: drops into a 3/8" (9.525 mm) drilled hole
+Patterns (5 STL files). Naming: fields joined with '-', a decimal '.' becomes
+'_', rectangle dimensions joined with 'x', multipart suffix '-part_X':
+  1. grommet-12-6_5      OD 12 / ID 6.5, two-piece threaded  -> -part_a + -part_b
+  2. sleeve-12-11        OD 12 / ID 11, one-piece, no thread -> single STL
+  3. grommet-9-5_2x2_7   OD 9, rectangular window 5.2 x 2.7  -> -part_a + -part_b
+     (OD 9 chosen by Sid 2026-12-22: drops into a 3/8" (9.525 mm) drilled hole
       with ~0.5 mm margin.)
 
 Usage:  .venv/bin/python tools/make_patterns.py
@@ -53,7 +52,7 @@ def rect_frustum(w0, h0, w1, h1, height):
 
 
 # --------------------------------------------------------------------------
-# two-piece threaded grommet with a ROUND bore (grommet_12_6_5)
+# two-piece threaded grommet with a ROUND bore (grommet-12-6_5)
 # --------------------------------------------------------------------------
 def build_round_grommet(major_r, root_r, bore_r, flange_r, flange_h,
                         bolt_band_h, bolt_band_z, bolt_core_h,
@@ -129,7 +128,7 @@ def build_window_grommet(major_r, root_r, win_w, win_h, flange_r, flange_h,
 
 
 # --------------------------------------------------------------------------
-# one-piece flanged sleeve (sleeve_12_11)
+# one-piece flanged sleeve (sleeve-12-11)
 # --------------------------------------------------------------------------
 def build_sleeve(od_r, id_r, flange_r, flange_h, body_h):
     body = Cylinder(od_r, body_h, align=ALIGN)
@@ -168,8 +167,8 @@ def main():
     print("building patterns ...")
     ok = True
 
-    # 1) grommet_12_6_5 — OD 12 / ID 6.5, flange+cap OD 22 (+10 standard)
-    print("[1] grommet_12_6_5")
+    # 1) grommet-12-6_5 — OD 12 / ID 6.5, flange+cap OD 22 (+10 standard)
+    print("[1] grommet-12-6_5")
     pa, pb = build_round_grommet(
         major_r=6.0, root_r=5.45, bore_r=3.25,          # OD 12 / bore 6.5
         flange_r=11.0, flange_h=2.0,                    # flange/cap OD 22
@@ -180,23 +179,23 @@ def main():
         flare_bot_r=4.75, flare_bot_h=1.2,              # bottom flare OD 9.5
         flare_top_r=3.85, flare_top_h=0.5,              # top flare OD 7.7
     )
-    ok &= export(pa, "grommet_12_6_5_part_a.stl")
-    ok &= export(pb, "grommet_12_6_5_part_b.stl")
+    ok &= export(pa, "grommet-12-6_5-part_a.stl")
+    ok &= export(pb, "grommet-12-6_5-part_b.stl")
     inter = interference(pa, pb.moved(Location((0, 0, 2.0))))
     print(f"  assembly interference = {inter:.9f} mm^3")
     ok &= inter < 1e-6
 
-    # 2) sleeve_12_11 — OD 12 / ID 11, one-piece, flange OD 22 on one side
-    print("[2] sleeve_12_11")
+    # 2) sleeve-12-11 — OD 12 / ID 11, one-piece, flange OD 22 on one side
+    print("[2] sleeve-12-11")
     sleeve = build_sleeve(od_r=6.0, id_r=5.5, flange_r=11.0,
                           flange_h=2.0, body_h=8.0)
-    ok &= export(sleeve, "sleeve_12_11.stl")
+    ok &= export(sleeve, "sleeve-12-11.stl")
 
-    # 3) window grommet — OD 9, rectangular window 5.2 x 2.7 (interim name).
+    # 3) grommet-9-5_2x2_7 — OD 9, rectangular window 5.2 x 2.7.
     #    OD 9 (Sid, 2026-12-22): drops into a 3/8" (9.525 mm) drilled hole with
     #    ~0.5 mm margin; the window corners (r 2.93) sit inside the thread root
     #    (r 3.95) so the threads stay intact and printable.
-    print("[3] grommet_9_5_2x2_7 (window grommet, INTERIM NAME)")
+    print("[3] grommet-9-5_2x2_7 (window grommet)")
     pa_w, pb_w = build_window_grommet(
         major_r=4.5, root_r=3.95,                       # OD 9, depth 0.55
         win_w=5.2, win_h=2.7,                           # rectangular window
@@ -208,8 +207,8 @@ def main():
         bot_flare_w=6.5, bot_flare_hrect=4.0, bot_flare_axial=1.2,
         top_flare_w=6.0, top_flare_hrect=3.2, top_flare_axial=0.5,
     )
-    ok &= export(pa_w, "grommet_9_5_2x2_7_part_a.stl")
-    ok &= export(pb_w, "grommet_9_5_2x2_7_part_b.stl")
+    ok &= export(pa_w, "grommet-9-5_2x2_7-part_a.stl")
+    ok &= export(pb_w, "grommet-9-5_2x2_7-part_b.stl")
     inter_w = interference(pa_w, pb_w.moved(Location((0, 0, 2.0))))
     print(f"  assembly interference = {inter_w:.9f} mm^3")
     ok &= inter_w < 1e-6
