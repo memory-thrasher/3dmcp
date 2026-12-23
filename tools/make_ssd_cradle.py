@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
 """make_ssd_cradle.py — build the wall-mount cradle for a 2.5" SATA SSD.
 
-Rev 2 (Sid feedback 2026-12-23):
-  1. Nut traps moved to the FRONT (room-side) face of the backplate, each in a
-     boss that stands proud of the plate.  With the nut recessed in the REAR
-     face, tightening the bolt only squeezed the plate internally and never
-     clamped it to the wall; on the front face the bolt head bears on the
-     wall-side and the nut draws the plate TIGHT against the wall.
-  2. The nut carries the clamping load, so it is NOT sunk into the thin plate:
-     a cylindrical boss outset from the plate gives the nut ~5.5 mm of solid
-     material behind it instead of a 1.5 mm pocket floor.
-  3. Backplate is a trapezoid: the bottom (shelf-end) corners are clipped so
-     the plate is wide at the top, narrow at the bottom — no wasted plastic at
-     the bottom corners, and a less blocky look.
-  4. Two ribs under the shelf, 20 mm apart, stiffening the cantilever.
+Rev 4 (Sid feedback 2026-12-23) — configuration rework:
+  1. The shelf sits at the TOP of the backplate; the plate hangs DOWN from it
+     with NO lip above the shelf.  The drive is retained by its own 4 M3 screws
+     alone (Sid: the plate's LENGTH stabilises the load, equally strong whether
+     the load is at the top, middle, or bottom of the plate plane).
+  2. Wall-bolt nut traps are BELOW the shelf (on the plate front face, in proud
+     bosses) and the ribs are below the shelf too — nuts and ribs on the SAME
+     side, fixing the rev-3 complaint.  Side silhouette is an L, not a T.
+  3. Load path (Sid): a downward force on the shelf pivots on the midpoint
+     between the two nuts (fulcrum) and puts compression on the plate's LOWEST
+     extremity, which bears against the wall.
+  4. Nut traps stay in proud bosses on the front face (rev-2 lesson): a recessed
+     rear-face nut only squeezes the plate internally; the front-face nut draws
+     the plate TIGHT against the wall, with ~5.5 mm of solid material behind it.
+  5. Trapezoid plate: full width at the shelf end, clipped at the BOTTOM corners
+     so the small side is down (away from the shelf).
 
-The drive seats horizontally like a shelf: its long (100 mm) side against the
-backplate front face, bottom on the shelf top, screwed down through 4 M3
-clearance holes on the SFF-8201 bottom-hole pattern.
+The drive sits horizontally on the shelf like a shelf load, screwed down through
+4 M3 clearance holes on the SFF-8201 bottom-hole pattern.  There is no lip above
+the shelf — the backplate top is flush with the shelf top and the drive does not
+lean on it.
 
 Hole pattern is SFF-8201 (2.5" Form Factor Drive Dimensions), cross-checked
 against the Seagate laptop-HDD manual and the Intel SSD 530 spec:
@@ -25,10 +29,12 @@ against the Seagate laptop-HDD manual and the Intel SSD 530 spec:
     rows 14.00 / 90.60 mm from the connector-end datum,
     columns 4.07 mm from each long edge (61.72 mm apart).
 
-PRINT ORIENTATION: stand the part on its shelf outer edge (the shelf vertical,
-the backplate horizontal-ish leaning back).  This puts the two nut bosses
-vertical (they print without support) and the shelf ribs self-supporting.
-The trapezoid is widest at the top for the same reason.
+PRINT ORIENTATION: BACKPLATE-FLAT — lay the backplate on the bed (Sid's pick;
+he first said shelf-flat, then corrected himself because backplate-flat lets the
+nut holders self-support).  The shelf then stands vertical, the two nut bosses
+and their hex pockets point straight up (vertical holes/pockets, no support),
+and the plate sits directly under every rib layer so the ribs print with no
+overhang.
 
 Naming (specs/CONVENTIONS.md): one-piece part -> ssd-cradle-2_5.stl.
 
@@ -62,13 +68,15 @@ HOLE_COL_EDGE = 4.07           # from each long edge
 SHELF_L = 104.0           # X, along the wall
 BP_T = 4.0                # backplate thickness (Y)
 SHELF_T = 4.0             # shelf thickness (Z)
-BP_H = 40.0               # backplate height above shelf top (Z)
+BP_H = 44.0               # backplate length BELOW the shelf top (Z=0..-BP_H).
+                          # Rev 4 (Sid): the shelf sits at the TOP of the plate
+                          # (no lip above it); the plate hangs DOWN and its
+                          # LENGTH is what stabilises the load — the wall-bolt
+                          # nuts sit within these extents and the lowest
+                          # extremity bears on the wall in compression.
 SHELF_D = 76.0            # shelf depth (Y)
-CLIP = 18.0               # trapezoid: clip at each TOP corner (X)
-APRON = 14.0              # backplate extends this far BELOW the shelf (Z<0)
-                          # so the rib gussets have wall to fuse to AND, in a
-                          # backplate-flat print, plate sits under every rib layer
-                          # (no cantilevered ledge -> no overhang).
+CLIP = 18.0               # trapezoid: clip at each BOTTOM corner (X); the small
+                          # side is DOWN, away from the shelf
 
 # drive datum: connector-end at X = -DRIVE_L/2, long side on backplate front
 DRIVE_X0 = -DRIVE_L / 2.0
@@ -76,15 +84,14 @@ SCREW_X = [DRIVE_X0 + r for r in HOLE_ROW]
 SCREW_Y = [BP_T + HOLE_COL_EDGE, BP_T + DRIVE_W - HOLE_COL_EDGE]
 SCREW_POINTS = [(x, y) for x in SCREW_X for y in SCREW_Y]
 
-# wall bolts: vertical pair on the backplate, resisting the overturning moment.
-# They MUST sit above the drive's Z-band (shelf top 4 .. drive top 11) because
-# the front-face nut bosses protrude from the same face the drive seats against;
-# a boss below Z=11 would collide with the seated drive (verified 248 mm^3).
-# Boss radius 6.5 -> bolt Z must be >= 11 + 6.5 = 17.5.  Overturning load is
-# trivial (~1.6 N tension on the top bolt), so spacing is not strength-critical.
-WALL_BOLT_Z = [20.0, 37.0]      # bosses span Z 13.5..26.5 and 30.5..43.5, both
-                                # clear of the drive (top Z=11) and inside the
-                                # backplate (top Z=44)
+# wall bolts: pair on the backplate BELOW the shelf (Sid, rev 4), resisting the
+# overturning moment.  The shelf load pivots on the midpoint between the two
+# nuts (fulcrum) and bears on the plate's lowest extremity (Z=-BP_H) in
+# compression; the plate's length is the stabiliser.  Bosses span Z -13.5..-26.5
+# and -30.5..-43.5 — clear of the shelf underside (Z=-4) and inside the plate
+# (bottom Z=-44).  Overturning load is trivial, so spacing is not strength-
+# critical (Sid: equally strong load at top/middle/bottom of the plane).
+WALL_BOLT_Z = [-20.0, -37.0]
 WALL_BOLT_D = 3.4               # M3 clearance
 
 # hex nut + front-face boss
@@ -99,42 +106,39 @@ RIB_T = 3.0                   # rib thickness (X)
 RIB_GAP = 20.0               # centre-to-centre spacing
 RIB_OUT = 34.0               # how far the rib runs out from the backplate (Y)
 RIB_H = 14.0                 # how far the rib hangs BELOW the shelf underside
-                             # (downward, -Z).  Deepest at the root, tapering
-                             # to zero at the tip; never rises above Z=0.
+                             # (downward, -Z, from Z=-SHELF_T).  Deepest at the
+                             # root, tapering to zero at the tip; braces the
+                             # shelf underside to the lower backplate (Sid:
+                             # helpful though not critical).
 
 ALIGN = (Align.CENTER, Align.CENTER, Align.MIN)
 
 
 def backplate_outline():
-    """Wall-plate outline in the XZ plane (as mounted).  Two features:
+    """Wall-plate outline in the XZ plane (as mounted).  Rev 4 (Sid):
 
-    * TRAPEZOID (Sid, 2026-12-23): the SMALL side is away from the shelf.  The
-      plate is full width SHELF_L at the shelf end (Z=0) and the two TOP corners
-      are clipped by CLIP, so it narrows going up.  The taper starts AT the
-      shelf end (Z=0), not below it, so the 104 mm shelf never overhangs the
-      plate sides at the junction.
-    * APRON: below the shelf the plate runs down to Z=-APRON at full shelf-end
-      width.  This gives the rib gussets real wall to fuse to (they tie shelf
-      underside <-> wall) and, in a backplate-flat print, puts plate directly
-      under every rib layer so nothing cantilevers into air (no overhang).
+    The shelf sits at the TOP of the plate and the plate hangs DOWN from it —
+    there is NO lip above the shelf (the drive is retained by its own screws).
+    The plate is a trapezoid: full width SHELF_L at the shelf end (Z=0), and the
+    two BOTTOM corners are clipped by CLIP so the SMALL side is DOWN, away from
+    the shelf (Sid's standing rule).  The plate's length below the shelf (BP_H)
+    is what stabilises the load: the wall-bolt nuts sit within these extents and
+    the lowest extremity (Z=-BP_H) bears against the wall in compression.
 
-    Returns a closed point list (hexagon: full-width apron + tapered wall)."""
+    Returns a closed point list (trapezoid)."""
     half = SHELF_L / 2.0
-    top = BP_H + SHELF_T          # Z of the plate top (shelf top + height)
-    bot = -APRON                  # Z of the plate bottom (apron, below shelf)
+    bot = -BP_H                   # Z of the plate bottom (hangs below shelf)
     return [
-        (-half, bot),             # apron bottom-left  (full width)
-        (half, bot),              # apron bottom-right (full width)
-        (half, 0.0),              # shelf-end right    (full width, taper starts here)
-        (half - CLIP, top),       # top-right, clipped in (small side up)
-        (-half + CLIP, top),      # top-left,  clipped in
-        (-half, 0.0),             # shelf-end left
+        (-half, 0.0),             # shelf-end top-left   (full width)
+        (half, 0.0),              # shelf-end top-right  (full width)
+        (half - CLIP, bot),       # bottom-right, clipped in (small side down)
+        (-half + CLIP, bot),      # bottom-left,  clipped in
     ]
 
 
 def build_cradle():
     with BuildPart() as bp:
-        # -- shelf slab: X centred, Y 0..SHELF_D, Z 0..SHELF_T --------------
+        # -- shelf slab: X centred, Y 0..SHELF_D, top face at Z=0 ------------
         with BuildSketch(Plane.XY) as shelf_sk:
             with BuildLine():
                 Polyline(
@@ -143,7 +147,7 @@ def build_cradle():
                     (-SHELF_L / 2, 0),
                 )
             make_face()
-        extrude(amount=SHELF_T)
+        extrude(amount=-SHELF_T)   # Z 0 .. -SHELF_T (shelf top face at Z=0)
 
         # -- backplate: trapezoid in XZ, extruded in Y (BP_T thick) ---------
         # sketch on Plane.XZ (normal -Y): local (u,v) -> (X, Z); extrude -amount
@@ -155,29 +159,31 @@ def build_cradle():
         extrude(amount=-BP_T)
 
         # -- two ribs under the shelf, RIB_GAP apart ------------------------
-        # Each rib is a web hanging BELOW the shelf underside (Z<0), fused to
-        # the shelf's bottom face.  It is a right triangle in the YZ plane,
-        # RIB_T thick in X, centred at X = +/-RIB_GAP/2:
-        #   top edge    on the shelf underside (Z=0), Y = BP_T .. BP_T+RIB_OUT
-        #   back edge   on the backplate front-face plane (Y=BP_T), Z=0..-RIB_H
-        #   hypotenuse  from (BP_T+RIB_OUT, 0) down to (BP_T, -RIB_H)
-        # Deepest at the root (where cantilever bending moment is greatest),
-        # tapering to nothing at the tip.  It never rises above Z=0, so it
-        # cannot collide with the seated drive (which lives at Z=4..11).
+        # Rev 4 (Sid): ribs and wall-bolt nuts are on the SAME side of the
+        # shelf (both below it).  Each rib is a right-triangle web bracing the
+        # shelf UNDERSIDE (Z=-SHELF_T) down to the backplate, RIB_T thick in X,
+        # centred at X = +/-RIB_GAP/2:
+        #   top edge    on the shelf underside (Z=-SHELF_T), Y = BP_T..BP_T+RIB_OUT
+        #   back edge   on the backplate front-face plane (Y=BP_T), Z=-SHELF_T..-SHELF_T-RIB_H
+        #   hypotenuse  from (BP_T+RIB_OUT, -SHELF_T) down to (BP_T, -SHELF_T-RIB_H)
+        # Deepest at the root, tapering to nothing at the tip.  In the
+        # backplate-flat print the plate sits directly under every rib layer,
+        # so nothing cantilevers into air.
         for cx in (-RIB_GAP / 2.0, RIB_GAP / 2.0):
             with BuildSketch(Plane.YZ.offset(cx)) as rib_sk:
                 with BuildLine():
                     Polyline(
-                        (BP_T, 0.0),
-                        (BP_T + RIB_OUT, 0.0),
-                        (BP_T, -RIB_H),
+                        (BP_T, -SHELF_T),
+                        (BP_T + RIB_OUT, -SHELF_T),
+                        (BP_T, -SHELF_T - RIB_H),
                         close=True,
                     )
                 make_face()
             extrude(amount=RIB_T / 2.0, both=True)   # centred on the offset plane
 
         # -- 4 drive-screw clearance holes, vertical through the shelf -------
-        with BuildSketch(Plane.XY.offset(SHELF_T)) as screw_sk:
+        # Sketch on the shelf TOP face (Z=0), cut down through it.
+        with BuildSketch(Plane.XY) as screw_sk:
             with Locations(*SCREW_POINTS):
                 Circle(1.7)                           # M3 clearance ~3.4
         extrude(amount=-SHELF_T - 1, mode=Mode.SUBTRACT)
@@ -208,7 +214,7 @@ def build_cradle():
 
 
 def main():
-    print("building ssd cradle (rev 3) ...")
+    print("building ssd cradle (rev 4) ...")
     part = build_cradle()
 
     OUT.mkdir(exist_ok=True)

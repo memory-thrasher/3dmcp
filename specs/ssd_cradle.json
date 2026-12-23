@@ -4,7 +4,7 @@
   "units": "mm",
   "checks": {
     "part_count": 1,
-    "bbox": { "x": 104.0, "y": 76.0, "z": 58.0, "tolerance": 0.2 },
+    "bbox": { "x": 104.0, "y": 76.0, "z": 44.0, "tolerance": 0.2 },
     "overhang": {
       "axis": "y",
       "angle_deg": 45.0,
