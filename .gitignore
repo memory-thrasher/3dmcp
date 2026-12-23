@@ -8,8 +8,14 @@ __pycache__/
 # Generated test fixtures (regenerate: tools/make_fixtures.py)
 tools/fixtures/
 
-# Pipeline run artifacts (intermediates). Final acceptance meshes + report
-# are force-added at T10 per plan D9.
+# --- Generated 3D output ----------------------------------------------------
+# Git tracks code and tool resources, NOT the files the tools produce.
+# Meshes (.obj / .stl), renders (.png) and pipeline run artifacts are
+# generated output: they live on disk only and are never committed.
+*.obj
+*.stl
+*.png
+patterns/
 artifacts/
 
 # Slicer export files (3MF) - user print/review artifacts, not tracked
