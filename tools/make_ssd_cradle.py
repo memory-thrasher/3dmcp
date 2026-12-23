@@ -64,7 +64,11 @@ BP_T = 4.0                # backplate thickness (Y)
 SHELF_T = 4.0             # shelf thickness (Z)
 BP_H = 40.0               # backplate height above shelf top (Z)
 SHELF_D = 76.0            # shelf depth (Y)
-CLIP = 18.0               # trapezoid: clip at each bottom corner (X)
+CLIP = 18.0               # trapezoid: clip at each TOP corner (X)
+APRON = 14.0              # backplate extends this far BELOW the shelf (Z<0)
+                          # so the rib gussets have wall to fuse to AND, in a
+                          # backplate-flat print, plate sits under every rib layer
+                          # (no cantilevered ledge -> no overhang).
 
 # drive datum: connector-end at X = -DRIVE_L/2, long side on backplate front
 DRIVE_X0 = -DRIVE_L / 2.0
@@ -102,16 +106,29 @@ ALIGN = (Align.CENTER, Align.CENTER, Align.MIN)
 
 
 def backplate_outline():
-    """Trapezoid in the XZ plane (as mounted): full width at the top, the two
-    bottom corners clipped by CLIP.  Returns a closed point list."""
+    """Wall-plate outline in the XZ plane (as mounted).  Two features:
+
+    * TRAPEZOID (Sid, 2026-12-23): the SMALL side is away from the shelf.  The
+      plate is full width SHELF_L at the shelf end (Z=0) and the two TOP corners
+      are clipped by CLIP, so it narrows going up.  The taper starts AT the
+      shelf end (Z=0), not below it, so the 104 mm shelf never overhangs the
+      plate sides at the junction.
+    * APRON: below the shelf the plate runs down to Z=-APRON at full shelf-end
+      width.  This gives the rib gussets real wall to fuse to (they tie shelf
+      underside <-> wall) and, in a backplate-flat print, puts plate directly
+      under every rib layer so nothing cantilevers into air (no overhang).
+
+    Returns a closed point list (hexagon: full-width apron + tapered wall)."""
     half = SHELF_L / 2.0
     top = BP_H + SHELF_T          # Z of the plate top (shelf top + height)
-    bot = 0.0                     # Z of the plate bottom (shelf bottom)
+    bot = -APRON                  # Z of the plate bottom (apron, below shelf)
     return [
-        (-half + CLIP, bot),      # bottom-left, clipped in
-        (half - CLIP, bot),       # bottom-right, clipped in
-        (half, top),              # top-right
-        (-half, top),             # top-left
+        (-half, bot),             # apron bottom-left  (full width)
+        (half, bot),              # apron bottom-right (full width)
+        (half, 0.0),              # shelf-end right    (full width, taper starts here)
+        (half - CLIP, top),       # top-right, clipped in (small side up)
+        (-half + CLIP, top),      # top-left,  clipped in
+        (-half, 0.0),             # shelf-end left
     ]
 
 
@@ -191,7 +208,7 @@ def build_cradle():
 
 
 def main():
-    print("building ssd cradle (rev 2) ...")
+    print("building ssd cradle (rev 3) ...")
     part = build_cradle()
 
     OUT.mkdir(exist_ok=True)
