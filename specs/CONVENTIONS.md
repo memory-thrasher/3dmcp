@@ -37,6 +37,11 @@ Source: Sid's directions, 2026-12-22 (rev 5). Verified against
   barrel OD to drop into a standard hole with a small margin — e.g. a nominal **Ø9**
   print in a **3/8" (9.525 mm)** hole leaves ~0.5 mm diametral margin. Ask which hole
   size a new grommet must fit before fixing its OD.
+- **Grip — hexagonal outer profile (Sid, 2026-12-23):** the rev-5 grommets were hard
+  to screw on by hand; a smooth round profile slips under the fingers. On future
+  two-piece grommets give the **flange and cap a hexagonal outer profile** (flat
+  faces for finger grip) instead of round. This is a handling feature only — it does
+  not change the thread fit or the flange-width rule above.
 
 ## 3. Thread turns
 
@@ -77,3 +82,7 @@ Source: Sid's directions, 2026-12-22 (rev 5). Verified against
 - `specs/*.json` is validation ground truth only; it is never fed to the generator.
 - Validation (watertight / manifold / zero interference) **cannot** catch print-fit
   binding — the physical print is the final arbiter.
+- **Ask for unspecified heights (Sid, 2026-12-23):** `sleeve-12-11` printed taller
+  than wanted because its height was assumed (8.0 mm) rather than specified. When Sid
+  does not give a height — or any dimension-critical value — **ask before building**
+  instead of defaulting.
