@@ -26,10 +26,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="cad_pipeline", description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p_build = sub.add_parser("build", help="execute a CAD request in a kernel subprocess")
-    p_build.add_argument("--request", required=True, help="generator request script (.py)")
+    p_build = sub.add_parser("build", help="compile a CAD source to STL")
+    p_build.add_argument("--request", required=True,
+                         help="CAD source: .scad (OpenSCAD, primary) or .py (legacy build123d request)")
     p_build.add_argument("--out", required=True, help="output directory for parts/manifest")
-    p_build.add_argument("--timeout", type=int, default=120, help="kernel subprocess timeout (s)")
+    p_build.add_argument("--timeout", type=int, default=120, help="compile/build subprocess timeout (s)")
 
     p_val = sub.add_parser("validate", help="run the D10 gate + spec pass/fail block")
     p_val.add_argument("mesh", help="mesh file (assembly OBJ or part STL)")
@@ -44,7 +45,11 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     if args.cmd == "build":
-        report = pipeline.build_request(args.request, args.out, args.timeout)
+        src = Path(args.request)
+        if src.suffix.lower() == ".scad":
+            report = pipeline.compile_scad(src, args.out, args.timeout)
+        else:
+            report = pipeline.build_request(args.request, args.out, args.timeout)
     elif args.cmd == "validate":
         report = pipeline.validate_request(args.mesh, args.spec, args.merge, args.lenient)
     elif args.cmd == "render":

@@ -79,6 +79,55 @@ def build_request(request_path, out_dir, timeout=120):
     return manifest
 
 
+def compile_scad(scad_path, out_dir, timeout=120, openscad=None):
+    """Compile an OpenSCAD .scad source to STL via the openscad CLI (CGAL).
+
+    This is the OpenSCAD authoring path (Sid, 2026-12-24): the agent writes a
+    declarative .scad (union/difference of primitives) instead of imperative
+    build123d Python; this function is the deterministic compile step.  The
+    post-export validate_request / render_scene are unchanged (they consume the
+    STL, so they are tool-agnostic).
+
+    The openscad executable is resolved from: explicit `openscad` arg, then the
+    OPENSCAD_BIN env var, then "openscad" on PATH.  QT_QPA_PLATFORM defaults to
+    offscreen (headless server) but is never forced if the caller already set it.
+
+    Returns a manifest dict:
+      ok, stl, returncode, timings.compile_s, and on failure error + log tail.
+    """
+    scad_path = Path(scad_path)
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    exe = openscad or os.environ.get("OPENSCAD_BIN") or "openscad"
+    out_stl = out_dir / (scad_path.stem + ".stl")
+
+    env = dict(os.environ)
+    env.setdefault("QT_QPA_PLATFORM", "offscreen")
+
+    t0 = time.time()
+    try:
+        proc = subprocess.run(
+            [exe, "-o", str(out_stl), str(scad_path)],
+            env=env, capture_output=True, text=True, timeout=timeout, cwd=str(_REPO),
+        )
+    except FileNotFoundError:
+        return {"ok": False, "error": f"openscad executable not found: {exe}",
+                "timings": {"compile_s": round(time.time() - t0, 2)}}
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": f"openscad timed out after {timeout}s",
+                "timings": {"compile_s": round(time.time() - t0, 2)}}
+    elapsed = round(time.time() - t0, 2)
+    ok = proc.returncode == 0 and out_stl.exists()
+    manifest = {"ok": ok, "returncode": proc.returncode,
+                "timings": {"compile_s": elapsed},
+                "log": (proc.stderr or "")[-2000:]}
+    if ok:
+        manifest["stl"] = str(out_stl)
+    else:
+        manifest["error"] = "openscad exited nonzero or produced no STL"
+    return manifest
+
+
 def validate_request(mesh_path, spec_path, merge=False, lenient=False):
     """Run the D10 gate + spec pass/fail block. Returns the structured report
     (pass/fail, per-check ok/detail, delegated kernel checks)."""

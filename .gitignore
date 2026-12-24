@@ -20,3 +20,9 @@ artifacts/
 
 # Slicer export files (3MF) - user print/review artifacts, not tracked
 *.3mf
+
+# OpenSCAD shape sources (.scad) are design output, like the meshes they
+# compile to: authored on demand, exported to STL, kept on disk only.
+# NOT committed - except a handful of reference samples under samples/.
+*.scad
+!samples/*.scad
